@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" id="html-root">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شركة بناء للتطوير الاستراتيجي | م. وائل عويس</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            --primary-color: #0f172a;
+            --accent-color: #2563eb;
+            --light-bg: #f8fafc;
+            --text-color: #334155;
+            --border-color: #e2e8f0;
+            --success-color: #16a34a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+
+        body { background-color: var(--light-bg); color: var(--text-color); line-height: 1.6; }
+
+        header {
+            background: var(--primary-color);
+            color: #fff;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .brand-title { text-align: right; }
+        .brand-title h1 { font-size: 1.25rem; color: #fff; font-weight: 700; }
+        .brand-title p { font-size: 0.85rem; color: #94a3b8; }
+
+        nav { display: flex; align-items: center; gap: 1.5rem; flex-wrap: wrap; }
+        nav ul { display: flex; list-style: none; gap: 1.2rem; flex-wrap: wrap; }
+        nav ul li a { color: #cbd5e1; text-decoration: none; font-weight: 600; transition: color 0.3s; font-size: 0.95rem; }
+        nav ul li a:hover { color: #fff; }
+
+        .lang-btn {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.8rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        section {
+            max-width: 1000px;
+            margin: 2rem auto;
+            background: #fff;
+            padding: 2.5rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            color: var(--primary-color);
+            margin-bottom: 1.5rem;
+            font-size: 1.8rem;
+            border-right: 4px solid var(--accent-color);
+            padding-right: 10px;
+        }
+
+        [dir="ltr"] h2 { border-right: none; border-left: 4px solid var(--accent-color); padding-right: 0; padding-left: 10px; }
+
+        .section-desc { color: #64748b; margin-bottom: 1.5rem; font-size: 0.95rem; }
+
+        .upload-box {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            border: 2px dashed #cbd5e1;
+        }
+
+        .upload-box input, .upload-box textarea { margin-bottom: 0.5rem; width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 6px; }
+        .upload-hint { font-size: 0.8rem; color: #94a3b8; margin-bottom: 0.75rem; }
+        .upload-status { font-size: 0.85rem; margin-top: 0.5rem; font-weight: 600; }
+        .upload-status.error { color: #dc2626; }
+        .upload-status.success { color: var(--success-color); }
+        .upload-status.loading { color: var(--accent-color); }
+
+        .item-card { border: 1px solid var(--border-color); border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; background: #fff; }
+        .item-card h3 { color: var(--accent-color); margin-bottom: 0.5rem; }
+        .item-card .item-desc { margin-bottom: 0.75rem; color: #475569; }
+
+        .media-container { margin: 1rem 0; background: #000; border-radius: 6px; overflow: hidden; }
+        .media-container video, .media-container iframe { width: 100%; max-height: 350px; display: block; border: none; aspect-ratio: 16/9; }
+        .media-container img { width: 100%; max-height: 400px; object-fit: contain; display: block; background:#111; }
+        .doc-link { display:inline-flex; align-items:center; gap:0.5rem; background:var(--accent-color); color:#fff; padding:0.6rem 1rem; border-radius:6px; text-decoration:none; font-weight:600; }
+
+        .feedback-section { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px dashed var(--border-color); }
+        .rating-box { display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+        .stars { color: #cbd5e1; cursor: pointer; font-size: 1.1rem; }
+        .stars i { margin-left: 2px; }
+
+        .comment-input, .name-input, .file-input, .text-input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .submit-btn {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+        .submit-btn:hover { background-color: #1d4ed8; }
+        .submit-btn:disabled { background-color: #94a3b8; cursor: not-allowed; }
+
+        .comments-list { margin-top: 1rem; background: var(--light-bg); padding: 1rem; border-radius: 6px; max-height: 180px; overflow-y: auto; }
+        .comment-item { font-size: 0.9rem; margin-bottom: 0.5rem; border-bottom: 1px solid #e2e8f0; padding-bottom: 0.3rem; }
+        .empty-hint { color: #94a3b8; font-size: 0.9rem; text-align: center; padding: 1rem; }
+
+        .social-links { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1rem; flex-wrap: wrap; }
+        .social-btn {
+            display: flex; align-items: center; gap: 0.5rem;
+            padding: 0.75rem 1.5rem; background: var(--primary-color); color: white;
+            text-decoration: none; border-radius: 8px; font-weight: 600;
+            transition: transform 0.2s, background 0.2s;
+        }
+        .social-btn:hover { transform: translateY(-2px); background: var(--accent-color); }
+
+        .badge { display:inline-block; background:#dbeafe; color:var(--accent-color); font-size:0.75rem; font-weight:700; padding:0.15rem 0.6rem; border-radius:999px; margin-bottom:0.5rem; }
+
+        @media (max-width: 768px) {
+            .nav-container { flex-direction: column; gap: 1rem; }
+            nav ul { gap: 0.8rem; font-size: 0.85rem; justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="nav-container">
+            <div class="brand-title">
+                <h1 id="brand-name">شركة بناء للتطوير الاستراتيجي</h1>
+                <p id="brand-owner">المهندس/ وائل عويس</p>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#about" data-i18n="nav-about">نبذة عني</a></li>
+                    <li><a href="#projects" data-i18n="nav-projects">المشاريع</a></li>
+                    <li><a href="#initiatives" data-i18n="nav-initiatives">المبادرات</a></li>
+                    <li><a href="#apps" data-i18n="nav-apps">التطبيقات</a></li>
+                    <li><a href="#books" data-i18n="nav-books">المؤلفات</a></li>
+                    <li><a href="#contact" data-i18n="nav-contact">التواصل</a></li>
+                </ul>
+                <button class="lang-btn" onclick="toggleLanguage()">EN / AR</button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- نبذة عني -->
+    <section id="about">
+        <h2 data-i18n="sec-about-title">نبذة عني</h2>
+        <div class="upload-box">
+            <p><strong data-i18n="upload-label">إضافة صورة أو فيديو للتعريف:</strong></p>
+            <input type="text" class="text-input" data-role="title" placeholder="عنوان...">
+            <input type="file" class="file-input" data-role="file" accept="video/*,image/*">
+            <p class="upload-hint" data-i18n="size-hint">أو الصق رابط فيديو (يوتيوب / فيميو) بدل رفع ملف كبير:</p>
+            <input type="text" class="text-input" data-role="link" placeholder="https://youtube.com/... (اختياري)">
+            <button class="submit-btn" data-role="submit" onclick="addNewItem('about', this)" data-i18n="upload-btn">رفع وعرض</button>
+            <div class="upload-status" data-role="status"></div>
+        </div>
+        <div id="about-container"><div class="empty-hint" data-i18n="loading-text">جاري تحميل المحتوى المحفوظ...</div></div>
+    </section>
+
+    <!-- المشاريع -->
+    <section id="projects">
+        <h2 data-i18n="sec-projects-title">المشاريع الاستراتيجية</h2>
+        <div class="upload-box">
+            <p><strong data-i18n="upload-project">إضافة مشروع جديد وفيديو توضيحي:</strong></p>
+            <input type="text" class="text-input" data-role="title" placeholder="اسم المشروع...">
+            <textarea class="text-input" data-role="desc" rows="2" placeholder="وصف مختصر للمشروع..."></textarea>
+            <input type="file" class="file-input" data-role="file" accept="video/*,image/*">
+            <p class="upload-hint" data-i18n="size-hint">أو الصق رابط فيديو (يوتيوب / فيميو) بدل رفع ملف كبير:</p>
+            <input type="text" class="text-input" data-role="link" placeholder="https://youtube.com/... (اختياري)">
+            <button class="submit-btn" data-role="submit" onclick="addNewItem('projects', this)" data-i18n="upload-btn">رفع وعرض</button>
+            <div class="upload-status" data-role="status"></div>
+        </div>
+        <div id="projects-container"><div class="empty-hint" data-i18n="loading-text">جاري تحميل المحتوى المحفوظ...</div></div>
+    </section>
+
+    <!-- المبادرات -->
+    <section id="initiatives">
+        <h2 data-i18n="sec-initiatives-title">المبادرات المجتمعية والتوعوية</h2>
+        <p class="section-desc" data-i18n="sec-initiatives-desc">مبادرات هدفها نشر التوعية والتعليم للمجتمع والزوار.</p>
+        <div class="upload-box">
+            <p><strong data-i18n="upload-initiative">إضافة مبادرة جديدة وفيديو توعوي:</strong></p>
+            <input type="text" class="text-input" data-role="title" placeholder="اسم المبادرة...">
+            <textarea class="text-input" data-role="desc" rows="2" placeholder="الهدف التوعوي/التعليمي من المبادرة..."></textarea>
+            <input type="file" class="file-input" data-role="file" accept="video/*,image/*">
+            <p class="upload-hint" data-i18n="size-hint">أو الصق رابط فيديو (يوتيوب / فيميو) بدل رفع ملف كبير:</p>
+            <input type="text" class="text-input" data-role="link" placeholder="https://youtube.com/... (اختياري)">
+            <button class="submit-btn" data-role="submit" onclick="addNewItem('initiatives', this)" data-i18n="upload-btn">رفع وعرض</button>
+            <div class="upload-status" data-role="status"></div>
+        </div>
+        <div id="initiatives-container"><div class="empty-hint" data-i18n="loading-text">جاري تحميل المحتوى المحفوظ...</div></div>
+    </section>
+
+    <!-- التطبيقات -->
+    <section id="apps">
+        <h2 data-i18n="sec-apps-title">التطبيقات الإلكترونية والحلول الذكية</h2>
+        <div class="upload-box">
+            <p><strong data-i18n="upload-app">إضافة تطبيق جديد:</strong></p>
+            <input type="text" class="text-input" data-role="title" placeholder="اسم التطبيق...">
+            <textarea class="text-input" data-role="desc" rows="2" placeholder="وصف مختصر للتطبيق..."></textarea>
+            <input type="file" class="file-input" data-role="file" accept="video/*,image/*">
+            <p class="upload-hint" data-i18n="size-hint">أو الصق رابط فيديو (يوتيوب / فيميو) بدل رفع ملف كبير:</p>
+            <input type="text" class="text-input" data-role="link" placeholder="https://youtube.com/... (اختياري)">
+            <button class="submit-btn" data-role="submit" onclick="addNewItem('apps', this)" data-i18n="upload-btn">رفع وعرض</button>
+            <div class="upload-status" data-role="status"></div>
+        </div>
+        <div id="apps-container"><div class="empty-hint" data-i18n="loading-text">جاري تحميل المحتوى المحفوظ...</div></div>
+    </section>
+
+    <!-- المؤلفات -->
+    <section id="books">
+        <h2 data-i18n="sec-books-title">المؤلفات والكتب الاستراتيجية</h2>
+        <div class="upload-box">
+            <p><strong data-i18n="upload-book">إضافة كتاب (فيديو عرض أو ملف الكتاب نفسه):</strong></p>
+            <input type="text" class="text-input" data-role="title" placeholder="عنوان الكتاب...">
+            <textarea class="text-input" data-role="desc" rows="2" placeholder="نبذة عن الكتاب..."></textarea>
+            <input type="file" class="file-input" data-role="file" accept="video/*,image/*,application/pdf">
+            <p class="upload-hint" data-i18n="size-hint">أو الصق رابط فيديو/ملف بدل رفع ملف كبير:</p>
+            <input type="text" class="text-input" data-role="link" placeholder="https://... (اختياري)">
+            <button class="submit-btn" data-role="submit" onclick="addNewItem('books', this)" data-i18n="upload-btn">رفع وعرض</button>
+            <div class="upload-status" data-role="status"></div>
+        </div>
+        <div id="books-container"><div class="empty-hint" data-i18n="loading-text">جاري تحميل المحتوى المحفوظ...</div></div>
+    </section>
+
+    <!-- التواصل -->
+    <section id="contact">
+        <h2 data-i18n="sec-contact-title">تواصل معنا</h2>
+        <p style="text-align: center; margin-bottom: 1.5rem;" data-i18n="contact-desc">يسعدنا تواصلكم عبر قناتنا الرسمية:</p>
+        <div class="social-links">
+            <a href="https://linkedin.com" target="_blank" class="social-btn"><i class="fab fa-linkedin"></i> LinkedIn</a>
+            <a href="https://facebook.com" target="_blank" class="social-btn"><i class="fab fa-facebook"></i> Facebook</a>
+            <a href="https://whatsapp.com" target="_blank" class="social-btn"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+            <a href="https://youtube.com" target="_blank" class="social-btn"><i class="fab fa-youtube"></i> YouTube</a>
+        </div>
+        <div class="feedback-section" style="margin-top:2rem;">
+            <p style="margin-bottom:0.75rem;"><strong data-i18n="contact-form-title">أو أرسل رسالة مباشرة:</strong></p>
+            <input type="text" class="name-input" id="contact-name" placeholder="اسمك الكريم...">
+            <input type="text" class="name-input" id="contact-phone" placeholder="رقم التواصل / البريد الإلكتروني...">
+            <textarea class="comment-input" id="contact-message" rows="3" placeholder="اكتب رسالتك..."></textarea>
+            <button class="submit-btn" onclick="sendContactMessage()" data-i18n="send-btn">إرسال</button>
+            <div class="upload-status" id="contact-status"></div>
+        </div>
+    </section>
+
+    <script>
+        const translations = {
+            ar: {
+                "brand-name": "شركة بناء للتطوير الاستراتيجي",
+                "brand-owner": "المهندس/ وائل عويس",
+                "nav-about": "نبذة عني", "nav-projects": "المشاريع", "nav-initiatives": "المبادرات",
+                "nav-apps": "التطبيقات", "nav-books": "المؤلفات", "nav-contact": "التواصل",
+                "sec-about-title": "نبذة عني",
+                "sec-projects-title": "المشاريع الاستراتيجية",
+                "sec-initiatives-title": "المبادرات المجتمعية والتوعوية",
+                "sec-initiatives-desc": "مبادرات هدفها نشر التوعية والتعليم للمجتمع والزوار.",
+                "sec-apps-title": "التطبيقات الإلكترونية والحلول الذكية",
+                "sec-books-title": "المؤلفات والكتب الاستراتيجية",
+                "sec-contact-title": "تواصل معنا",
+                "upload-label": "إضافة صورة أو فيديو للتعريف:",
+                "upload-project": "إضافة مشروع جديد وفيديو توضيحي:",
+                "upload-initiative": "إضافة مبادرة جديدة وفيديو توعوي:",
+                "upload-app": "إضافة تطبيق جديد:",
+                "upload-book": "إضافة كتاب (فيديو عرض أو ملف الكتاب نفسه):",
+                "upload-btn": "رفع وعرض",
+                "size-hint": "أو الصق رابط فيديو (يوتيوب / فيميو) بدل رفع ملف كبير:",
+                "loading-text": "جاري تحميل المحتوى المحفوظ...",
+                "rate-label": "التقييم:", "send-btn": "إرسال",
+                "contact-desc": "يسعدنا تواصلكم عبر قناتنا الرسمية:",
+                "contact-form-title": "أو أرسل رسالة مباشرة:",
+                "default-bio-title": "الرؤية الهندسية والقيادة الاستراتيجية"
+            },
+            en: {
+                "brand-name": "Bena Strategic Development Co.",
+                "brand-owner": "Eng. Wael Ewis",
+                "nav-about": "About Me", "nav-projects": "Projects", "nav-initiatives": "Initiatives",
+                "nav-apps": "Applications", "nav-books": "Books", "nav-contact": "Contact",
+                "sec-about-title": "About Me",
+                "sec-projects-title": "Strategic Projects",
+                "sec-initiatives-title": "Community & Awareness Initiatives",
+                "sec-initiatives-desc": "Initiatives aimed at spreading awareness and education for visitors.",
+                "sec-apps-title": "Smart Applications",
+                "sec-books-title": "Strategic Publications",
+                "sec-contact-title": "Contact Us",
+                "upload-label": "Add a photo or intro video:",
+                "upload-project": "Add new project & video:",
+                "upload-initiative": "Add new initiative & awareness video:",
+                "upload-app": "Add new application:",
+                "upload-book": "Add a book (preview video or the file itself):",
+                "upload-btn": "Upload & Display",
+                "size-hint": "Or paste a video link (YouTube/Vimeo) instead of a large file:",
+                "loading-text": "Loading saved content...",
+                "rate-label": "Rating:", "send-btn": "Submit",
+                "contact-desc": "We are glad to connect via our channels:",
+                "contact-form-title": "Or send a direct message:",
+                "default-bio-title": "Engineering Vision & Strategic Leadership"
+            }
+        };
+
+        // ============================================================
+        // إعداد Supabase — حط بيانات مشروعك هنا (من Settings > API في Supabase)
+        // ============================================================
+        const SUPABASE_URL = 'https://obwgcylupvnodsciapee.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_GbL-OA-GzAZ_y5wZjjtQ1g_uBw0HqQO';
+        const sb = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        let currentLang = 'ar';
+        const SECTIONS = ['about', 'projects', 'initiatives', 'apps', 'books'];
+        const MAX_FILE_BYTES = 20 * 1024 * 1024; // ~20MB حد أقصى للملف الواحد
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'ar' ? 'en' : 'ar';
+            const htmlRoot = document.getElementById('html-root');
+            htmlRoot.setAttribute('lang', currentLang);
+            htmlRoot.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (translations[currentLang][key]) el.innerText = translations[currentLang][key];
+            });
+        }
+
+        function embedUrl(url) {
+            try {
+                const u = new URL(url);
+                if (u.hostname.includes('youtube.com') || u.hostname.includes('youtu.be')) {
+                    let id = u.searchParams.get('v');
+                    if (!id && u.hostname.includes('youtu.be')) id = u.pathname.slice(1);
+                    if (id) return `https://www.youtube.com/embed/${id}`;
+                }
+                if (u.hostname.includes('vimeo.com')) {
+                    const id = u.pathname.split('/').filter(Boolean).pop();
+                    if (id) return `https://player.vimeo.com/video/${id}`;
+                }
+            } catch (e) { /* not a valid URL, ignore */ }
+            return null;
+        }
+
+        function renderMedia(item) {
+            if (item.link) {
+                const embed = embedUrl(item.link);
+                if (embed) return `<div class="media-container"><iframe src="${embed}" allowfullscreen></iframe></div>`;
+                return `<div class="media-container" style="padding:1rem;background:#f1f5f9;"><a class="doc-link" href="${item.link}" target="_blank"><i class="fas fa-external-link-alt"></i> فتح الرابط / Open link</a></div>`;
+            }
+            if (item.file_type && item.file_type.startsWith('image/')) {
+                return `<div class="media-container"><img src="${item.file_url}" alt="${item.title}"></div>`;
+            }
+            if (item.file_type === 'application/pdf') {
+                return `<div class="media-container" style="padding:1rem;background:#f1f5f9;"><a class="doc-link" href="${item.file_url}" target="_blank"><i class="fas fa-file-pdf"></i> تحميل الملف / Download file</a></div>`;
+            }
+            if (item.file_url) {
+                return `<div class="media-container"><video controls src="${item.file_url}"></video></div>`;
+            }
+            return '';
+        }
+
+        function itemCardHTML(section, item) {
+            const isAbout = section === 'about';
+            const desc = item.description ? `<p class="item-desc">${item.description}</p>` : '';
+            const feedback = isAbout ? '' : `
+                <div class="feedback-section">
+                    <div class="rating-box">
+                        <span>التقييم:</span>
+                        <span class="stars" data-item="${item.id}">
+                            ${[1,2,3,4,5].map(n => `<i class="${n <= (item.avg_rating||0) ? 'fas' : 'far'} fa-star" onclick="rate('${section}','${item.id}',${n})"></i>`).join('')}
+                        </span>
+                        <span class="rating-count" data-item="${item.id}">(${item.rating_count||0})</span>
+                    </div>
+                    <input type="text" class="name-input" data-item="${item.id}" data-role="name" placeholder="اسمك الكريم...">
+                    <textarea class="comment-input" data-item="${item.id}" data-role="comment" rows="2" placeholder="اكتب تعليقك..."></textarea>
+                    <button class="submit-btn" onclick="addComment('${section}','${item.id}')">إرسال</button>
+                    <div class="comments-list" data-item="${item.id}">
+                        ${(item.comments||[]).map(c => `<div class="comment-item"><strong>${c.name}:</strong> ${c.text}</div>`).join('') || '<div class="empty-hint">لا توجد تعليقات بعد</div>'}
+                    </div>
+                </div>`;
+            return `<div class="item-card" id="card-${item.id}"><h3>${item.title}</h3>${desc}${renderMedia(item)}${feedback}</div>`;
+        }
+
+        async function renderSection(section) {
+            const container = document.getElementById(`${section}-container`);
+            try {
+                const { data: items, error } = await sb
+                    .from('items')
+                    .select('*')
+                    .eq('section', section)
+                    .order('created_at', { ascending: true });
+                if (error) throw error;
+                if (!items || items.length === 0) {
+                    container.innerHTML = '<div class="empty-hint">لا يوجد محتوى بعد</div>';
+                    return;
+                }
+                container.innerHTML = items.map(item => itemCardHTML(section, item)).join('') || '<div class="empty-hint">لا يوجد محتوى بعد</div>';
+            } catch (e) {
+                container.innerHTML = '<div class="empty-hint">تعذر تحميل المحتوى، حاول تحديث الصفحة</div>';
+            }
+        }
+
+        async function uploadFileToStorage(file, section) {
+            const ext = (file.name.split('.').pop() || 'bin').toLowerCase();
+            const path = `${section}/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
+            const { error } = await sb.storage.from('media').upload(path, file, {
+                cacheControl: '3600',
+                upsert: false
+            });
+            if (error) throw error;
+            const { data } = sb.storage.from('media').getPublicUrl(path);
+            return data.publicUrl;
+        }
+
+        async function addNewItem(section, btn) {
+            const box = btn.closest('.upload-box');
+            const titleInput = box.querySelector('[data-role="title"]');
+            const descInput = box.querySelector('[data-role="desc"]');
+            const fileInput = box.querySelector('[data-role="file"]');
+            const linkInput = box.querySelector('[data-role="link"]');
+            const statusEl = box.querySelector('[data-role="status"]');
+
+            const title = (titleInput.value || '').trim() || 'عنوان جديد';
+            const desc = descInput ? (descInput.value || '').trim() : '';
+            const link = (linkInput.value || '').trim();
+            const file = fileInput.files && fileInput.files[0];
+
+            if (!file && !link) {
+                statusEl.textContent = 'الرجاء اختيار ملف أو إدخال رابط.';
+                statusEl.className = 'upload-status error';
+                return;
+            }
+            if (file && file.size > MAX_FILE_BYTES) {
+                statusEl.textContent = 'الملف كبير جداً (الحد الأقصى تقريباً 20 ميجا) — استخدم رابط فيديو بدلاً من ذلك.';
+                statusEl.className = 'upload-status error';
+                return;
+            }
+
+            statusEl.textContent = 'جارٍ الرفع...';
+            statusEl.className = 'upload-status loading';
+            btn.disabled = true;
+
+            try {
+                const fileUrl = file ? await uploadFileToStorage(file, section) : null;
+                const item = {
+                    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+                    section, title, description: desc, link: link || null,
+                    file_type: file ? file.type : null,
+                    file_url: fileUrl,
+                    created_at: Date.now(),
+                    avg_rating: 0, rating_sum: 0, rating_count: 0,
+                    comments: []
+                };
+                const { error } = await sb.from('items').insert(item);
+                if (error) throw error;
+
+                statusEl.textContent = 'تم الحفظ بنجاح ✔';
+                statusEl.className = 'upload-status success';
+                titleInput.value = ''; if (descInput) descInput.value = ''; fileInput.value = ''; linkInput.value = '';
+                await renderSection(section);
+            } catch (e) {
+                statusEl.textContent = 'خطأ: ' + (e && e.message ? e.message : JSON.stringify(e));
+                statusEl.className = 'upload-status error';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function rate(section, itemId, value) {
+            try {
+                const { data: item, error: getErr } = await sb.from('items').select('*').eq('id', itemId).single();
+                if (getErr || !item) return;
+                const ratingSum = (item.rating_sum || 0) + value;
+                const ratingCount = (item.rating_count || 0) + 1;
+                const avgRating = Math.round((ratingSum / ratingCount) * 10) / 10;
+                const { error } = await sb.from('items').update({
+                    rating_sum: ratingSum, rating_count: ratingCount, avg_rating: avgRating
+                }).eq('id', itemId);
+                if (error) throw error;
+                await renderSection(section);
+            } catch (e) { alert('تعذر حفظ التقييم، حاول مرة أخرى'); }
+        }
+
+        async function addComment(section, itemId) {
+            const nameInput = document.querySelector(`[data-item="${itemId}"][data-role="name"]`);
+            const commentInput = document.querySelector(`[data-item="${itemId}"][data-role="comment"]`);
+            const text = (commentInput.value || '').trim();
+            if (!text) return;
+            const name = (nameInput.value || '').trim() || 'زائر';
+            try {
+                const { data: item, error: getErr } = await sb.from('items').select('*').eq('id', itemId).single();
+                if (getErr || !item) return;
+                const comments = item.comments || [];
+                comments.push({ name, text, at: Date.now() });
+                const { error } = await sb.from('items').update({ comments }).eq('id', itemId);
+                if (error) throw error;
+                nameInput.value = ''; commentInput.value = '';
+                await renderSection(section);
+            } catch (e) { alert('تعذر إرسال التعليق، حاول مرة أخرى'); }
+        }
+
+        async function sendContactMessage() {
+            const name = document.getElementById('contact-name');
+            const phone = document.getElementById('contact-phone');
+            const message = document.getElementById('contact-message');
+            const statusEl = document.getElementById('contact-status');
+            const text = (message.value || '').trim();
+            if (!text) {
+                statusEl.textContent = 'الرجاء كتابة رسالة.';
+                statusEl.className = 'upload-status error';
+                return;
+            }
+            try {
+                const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+                const msg = { id, name: (name.value||'').trim() || 'زائر', phone: (phone.value||'').trim(), text, created_at: Date.now() };
+                const { error } = await sb.from('messages').insert(msg);
+                if (error) throw error;
+                statusEl.textContent = 'تم إرسال رسالتك بنجاح ✔';
+                statusEl.className = 'upload-status success';
+                name.value = ''; phone.value = ''; message.value = '';
+            } catch (e) {
+                statusEl.textContent = 'تعذر إرسال الرسالة، حاول مرة أخرى.';
+                statusEl.className = 'upload-status error';
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            SECTIONS.forEach(section => renderSection(section));
+        });
+    </script>
+</body>
+</html>
